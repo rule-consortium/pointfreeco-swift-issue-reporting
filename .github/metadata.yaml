@@ -1,5 +1,0 @@
-description: "Point-Free's swift-issue-reporting API over rule.codes, as a drop-in replacement."
-homepage: "https://rule.codes"
-class: fork
-upstream: "https://github.com/pointfreeco/swift-issue-reporting"
-matches: "2.1.2"
