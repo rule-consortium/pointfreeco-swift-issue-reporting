@@ -15,40 +15,40 @@
 ///     the issue is expected to occur.
 @_transparent
 public func expectReportsIssue(
-  _ message: @autoclosure () -> String? = nil,
-  fileID: StaticString = #fileID,
-  filePath: StaticString = #filePath,
-  line: UInt = #line,
-  column: UInt = #column,
-  _ body: () throws -> Void,
-  matching issueMatcher: (_ issue: ReportedIssue) -> Bool
+    _ message: @autoclosure () -> String? = nil,
+    fileID: StaticString = #fileID,
+    filePath: StaticString = #filePath,
+    line: UInt = #line,
+    column: UInt = #column,
+    _ body: () throws -> Void,
+    matching issueMatcher: (_ issue: ReportedIssue) -> Bool
 ) rethrows {
-  let issueReporter = ExpectationIssueReporter()
-  try withIssueReporters([issueReporter], operation: body)
-  let issues = issueReporter.issues.withLock({ $0 })
-  guard !issues.isEmpty else {
-    let message = message() ?? ""
-    reportIssue(
-      "Expected issue to be reported\(message.isEmpty ? "" : ": \(message)")",
-      fileID: fileID,
-      filePath: filePath,
-      line: line,
-      column: column
-    )
-    return
-  }
-  for issue in issues {
-    guard issueMatcher(issue) else {
-      reportIssue(
-        "Issue does not match: \(issue.description)",
-        fileID: fileID,
-        filePath: filePath,
-        line: line,
-        column: column
-      )
-      continue
+    let issueReporter = ExpectationIssueReporter()
+    try withIssueReporters([issueReporter], operation: body)
+    let issues = issueReporter.issues.withLock({ $0 })
+    guard !issues.isEmpty else {
+        let message = message() ?? ""
+        reportIssue(
+            "Expected issue to be reported\(message.isEmpty ? "" : ": \(message)")",
+            fileID: fileID,
+            filePath: filePath,
+            line: line,
+            column: column
+        )
+        return
     }
-  }
+    for issue in issues {
+        guard issueMatcher(issue) else {
+            reportIssue(
+                "Issue does not match: \(issue.description)",
+                fileID: fileID,
+                filePath: filePath,
+                line: line,
+                column: column
+            )
+            continue
+        }
+    }
 }
 
 /// A test helper for asserting against reported issues.
@@ -66,40 +66,40 @@ public func expectReportsIssue(
 ///     the issue is expected to occur.
 @_transparent
 public func expectReportsIssue(
-  _ message: @autoclosure () -> String? = nil,
-  fileID: StaticString = #fileID,
-  filePath: StaticString = #filePath,
-  line: UInt = #line,
-  column: UInt = #column,
-  _ body: () async throws -> Void,
-  matching issueMatcher: (_ issue: ReportedIssue) -> Bool
+    _ message: @autoclosure () -> String? = nil,
+    fileID: StaticString = #fileID,
+    filePath: StaticString = #filePath,
+    line: UInt = #line,
+    column: UInt = #column,
+    _ body: () async throws -> Void,
+    matching issueMatcher: (_ issue: ReportedIssue) -> Bool
 ) async rethrows {
-  let issueReporter = ExpectationIssueReporter()
-  try await withIssueReporters([issueReporter], operation: body)
-  let issues = issueReporter.issues.withLock({ $0 })
-  guard !issues.isEmpty else {
-    let message = message() ?? ""
-    reportIssue(
-      "Expected issue to be reported\(message.isEmpty ? "" : ": \(message)")",
-      fileID: fileID,
-      filePath: filePath,
-      line: line,
-      column: column
-    )
-    return
-  }
-  for issue in issues {
-    guard issueMatcher(issue) else {
-      reportIssue(
-        "Issue does not match: ...\n\n\(issue.description))",
-        fileID: fileID,
-        filePath: filePath,
-        line: line,
-        column: column
-      )
-      continue
+    let issueReporter = ExpectationIssueReporter()
+    try await withIssueReporters([issueReporter], operation: body)
+    let issues = issueReporter.issues.withLock({ $0 })
+    guard !issues.isEmpty else {
+        let message = message() ?? ""
+        reportIssue(
+            "Expected issue to be reported\(message.isEmpty ? "" : ": \(message)")",
+            fileID: fileID,
+            filePath: filePath,
+            line: line,
+            column: column
+        )
+        return
     }
-  }
+    for issue in issues {
+        guard issueMatcher(issue) else {
+            reportIssue(
+                "Issue does not match: ...\n\n\(issue.description))",
+                fileID: fileID,
+                filePath: filePath,
+                line: line,
+                column: column
+            )
+            continue
+        }
+    }
 }
 
 /// A type representing a reported issue.
@@ -108,51 +108,51 @@ public func expectReportsIssue(
 /// ``expectReportsIssue(_:fileID:filePath:line:column:_:matching:)``.
 ///
 public struct ReportedIssue: Sendable {
-  /// A textual representation of this instance.
-  public var description: String
+    /// A textual representation of this instance.
+    public var description: String
 
-  /// The error which was associated with this issue, if any.
-  public var error: (any Error)?
+    /// The error which was associated with this issue, if any.
+    public var error: (any Swift.Error)?
 
-  /// The severity of this issue.
-  public var severity: IssueSeverity
+    /// The severity of this issue.
+    public var severity: IssueSeverity
 
-  /// The `#fileID` in source where this issue occurred.
-  public var fileID: StaticString
+    /// The `#fileID` in source where this issue occurred.
+    public var fileID: StaticString
 
-  /// The `#filePath` in source where this issue occurred.
-  public var filePath: StaticString
+    /// The `#filePath` in source where this issue occurred.
+    public var filePath: StaticString
 
-  /// The `#line` in source where this issue occurred.
-  public var line: UInt
+    /// The `#line` in source where this issue occurred.
+    public var line: UInt
 
-  /// The `#column` in source where this issue occurred.
-  public var column: UInt
+    /// The `#column` in source where this issue occurred.
+    public var column: UInt
 }
 
 @usableFromInline final class ExpectationIssueReporter: IssueReporter {
-  @usableFromInline let issues = LockIsolated<[ReportedIssue]>([])
-  @usableFromInline init() {}
-  @usableFromInline func reportIssue(
-    _ message: @autoclosure () -> String?,
-    severity: IssueSeverity,
-    fileID: StaticString,
-    filePath: StaticString,
-    line: UInt,
-    column: UInt
-  ) {
-    let message = message() ?? ""
-    issues.withLock {
-      $0.append(
-        ReportedIssue(
-          description: "Issue reported\(message.isEmpty ? "" : ": \(message)")",
-          severity: severity,
-          fileID: fileID,
-          filePath: filePath,
-          line: line,
-          column: column
-        )
-      )
+    @usableFromInline let issues = LockIsolated<[ReportedIssue]>([])
+    @usableFromInline init() {}
+    @usableFromInline func reportIssue(
+        _ message: @autoclosure () -> String?,
+        severity: IssueSeverity,
+        fileID: StaticString,
+        filePath: StaticString,
+        line: UInt,
+        column: UInt
+    ) {
+        let message = message() ?? ""
+        issues.withLock {
+            $0.append(
+                ReportedIssue(
+                    description: "Issue reported\(message.isEmpty ? "" : ": \(message)")",
+                    severity: severity,
+                    fileID: fileID,
+                    filePath: filePath,
+                    line: line,
+                    column: column
+                )
+            )
+        }
     }
-  }
 }

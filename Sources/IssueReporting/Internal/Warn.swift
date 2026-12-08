@@ -1,14 +1,14 @@
 #if os(Linux) || os(Android)
-  @preconcurrency import Foundation
+    @preconcurrency import Foundation
 #else
-  import Foundation
+    import Foundation
 #endif
 
 #if canImport(WinSDK)
-  import WinSDK
+    import WinSDK
 #endif
 
 @usableFromInline
 func printError(_ message: String) {
-  fputs("\(message)\n", stderr)
+    unsafe fputs("\(message)\n", stderr)
 }
