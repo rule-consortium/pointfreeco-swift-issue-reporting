@@ -22,6 +22,10 @@ Name the branch `main`: there are no version tags until rule.codes' packages hav
 
 No rule.codes package depends on this one.
 
+## What differs from Point-Free's package
+
+`IssueReportingTestSupport` is a static library here; Point-Free's is a dynamic one. With a dynamic one, SwiftPM's default build system builds the rule.codes packages beneath it as dynamic libraries too, and those do not link ([rule-codes/toolchain-issues#98](https://github.com/rule-codes/toolchain-issues/issues/98)). It becomes dynamic again when that is fixed.
+
 ## License
 
 The names, documentation and the code marked above as Point-Free's are Point-Free's, under the MIT licence in `LICENSE`. This package's own code is under AGPL 3.0 only, in `LICENSE.md`.

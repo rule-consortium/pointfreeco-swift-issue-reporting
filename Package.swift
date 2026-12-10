@@ -1,6 +1,5 @@
 // swift-tools-version: 6.4
 
-import Foundation
 import PackageDescription
 
 let package = Package(
@@ -14,11 +13,7 @@ let package = Package(
     ],
     products: [
         .library(name: "IssueReporting", targets: ["IssueReporting"]),
-        .library(
-            name: "IssueReportingTestSupport",
-            type: ProcessInfo.processInfo.environment["OMIT_DYNAMIC_TEST_SUPPORT"] == nil ? .dynamic : nil,
-            targets: ["IssueReportingTestSupport"]
-        ),
+        .library(name: "IssueReportingTestSupport", targets: ["IssueReportingTestSupport"]),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/test", branch: "main", traits: ["Text"]),
