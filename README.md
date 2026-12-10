@@ -13,7 +13,7 @@ Code that is written against Point-Free's library builds against this one by cha
 | Finding the test frameworks' functions on Linux, Android and Windows | Point-Free's code: rule.codes' loader does not open a library by name on every platform |
 
 ```swift
-.package(url: "https://github.com/rule-consortium/pointfreeco-swift-issue-reporting", branch: "main")
+.package(url: "https://github.com/rule-forks/pointfreeco-swift-issue-reporting", branch: "main")
 
 .product(name: "IssueReporting", package: "pointfreeco-swift-issue-reporting")
 ```
