@@ -1,4 +1,4 @@
-@frozen public enum IssueSeverity: Sendable {
+public enum IssueSeverity: Sendable {
     case warning
     case error
 }

@@ -1,4 +1,4 @@
-@frozen public enum TestContext: Equatable, Sendable {
+public enum TestContext: Equatable, Sendable {
     case swiftTesting(Testing?)
 
     case xcTest
@@ -17,14 +17,14 @@
         return true
     }
 
-    @frozen public struct Testing: Equatable, Sendable {
+    public struct Testing: Equatable, Sendable {
         public let test: Test
 
-        @frozen public struct Test: Equatable, Hashable, Identifiable, Sendable {
+        public struct Test: Equatable, Hashable, Identifiable, Sendable {
             public let id: ID
             public let traits: [any Sendable]
 
-            @frozen public struct ID: Equatable, Hashable, @unchecked Sendable {
+            public struct ID: Equatable, Hashable, @unchecked Sendable {
                 public let rawValue: AnyHashable
             }
 

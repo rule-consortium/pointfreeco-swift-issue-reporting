@@ -107,7 +107,7 @@ extension IssueReporter {
     }
 }
 
-@frozen public enum IssueReporters {
+public enum IssueReporters {
 }
 
 public func withIssueReporters<R>(

@@ -188,7 +188,7 @@ public func unimplemented<Result>(
     return placeholder()
 }
 
-@frozen public struct UnimplementedFailure: Swift.Error {
+public struct UnimplementedFailure: Swift.Error {
     public let description: String
 
     public init(description: String) {

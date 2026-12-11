@@ -5,7 +5,7 @@
         public static var breakpoint: Self { Self() }
     }
 
-    @frozen public struct _BreakpointReporter: IssueReporter {
+    public struct _BreakpointReporter: IssueReporter {
     }
 
     extension _BreakpointReporter {

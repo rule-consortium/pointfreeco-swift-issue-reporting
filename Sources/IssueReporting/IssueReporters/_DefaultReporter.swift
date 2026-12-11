@@ -13,7 +13,7 @@ extension IssueReporter where Self == _DefaultReporter {
 
 // SAFETY: `dso` is the address of a loaded image, which stays loaded for the life of the process.
 @safe
-@frozen public struct _DefaultReporter: IssueReporter {
+public struct _DefaultReporter: IssueReporter {
     #if canImport(os)
         @usableFromInline let _dso: UncheckedSendable<UnsafeRawPointer>
 

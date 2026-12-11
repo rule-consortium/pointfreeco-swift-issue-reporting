@@ -74,7 +74,7 @@ public func expectReportsIssue(
     }
 }
 
-@frozen public struct ReportedIssue: Sendable {
+public struct ReportedIssue: Sendable {
     public var description: String
 
     public var error: (any Swift.Error)?

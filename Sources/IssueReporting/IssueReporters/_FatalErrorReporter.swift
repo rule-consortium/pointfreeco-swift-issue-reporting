@@ -2,7 +2,7 @@ extension IssueReporter where Self == _FatalErrorReporter {
     public static var fatalError: Self { Self() }
 }
 
-@frozen public struct _FatalErrorReporter: IssueReporter {
+public struct _FatalErrorReporter: IssueReporter {
 }
 
 extension _FatalErrorReporter {
