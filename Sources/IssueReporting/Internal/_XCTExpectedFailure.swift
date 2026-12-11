@@ -6,9 +6,9 @@
     #if canImport(Darwin)
         internal import Darwin
     #elseif canImport(Glibc)
-        public import Glibc
+        internal import Glibc
     #elseif canImport(WinSDK)
-        public import WinSDK
+        internal import WinSDK
     #endif
 #endif
 

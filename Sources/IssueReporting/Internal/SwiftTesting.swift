@@ -1,6 +1,6 @@
 import Foundation
 
-#if canImport(Darwin)
+#if canImport(Darwin) || os(Linux) || os(Android)
     internal import enum Kernel_Loader.Loader
 #endif
 
@@ -672,13 +672,7 @@ func function(for symbol: String) -> Any? {
 
 @usableFromInline
 func unsafeBitCast<F>(symbol: String, in library: String, to function: F.Type) -> F? {
-    #if os(Linux) || os(Android)
-        guard
-            let handle = dlopen("lib\(library).so", RTLD_LAZY) ?? dlopen(nil, RTLD_LAZY),
-            let pointer = dlsym(handle, symbol)
-        else { return nil }
-        return unsafeBitCast(pointer, to: F.self)
-    #elseif canImport(Darwin)
+    #if canImport(Darwin) || os(Linux) || os(Android)
         guard let pointer = try? unsafe Loader.Symbol.lookup(name: symbol, in: .default) else {
             return nil
         }

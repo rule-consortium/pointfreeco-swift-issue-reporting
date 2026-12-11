@@ -1,5 +1,5 @@
 #if os(Linux) || os(Android)
-    @preconcurrency import Foundation
+    @unsafe @preconcurrency import Foundation
 #else
     import Foundation
 #endif
