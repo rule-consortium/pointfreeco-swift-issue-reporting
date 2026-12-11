@@ -1,8 +1,6 @@
 #if canImport(os)
     public import Foundation
     public import os
-#else
-    import Foundation
 #endif
 
 extension IssueReporter where Self == _DefaultReporter {

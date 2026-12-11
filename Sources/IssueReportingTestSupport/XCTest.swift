@@ -1,4 +1,6 @@
 #if canImport(XCTest)
+    // swift-linter:disable:next xctest import
+    // REASON: Point-Free's IssueReportingTestSupport gives XCTest's XCTFail to IssueReporting; the fork keeps that API.
     import XCTest
 #endif
 
