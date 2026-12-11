@@ -2,17 +2,13 @@
     import Darwin
 
     extension IssueReporter where Self == _BreakpointReporter {
-        /// An issue reporter that pauses program execution when a debugger is attached.
-        ///
-        /// Logs a warning to the console and raises `SIGTRAP` when an issue is received.
         public static var breakpoint: Self { Self() }
     }
 
-    /// A type representing an issue reporter that pauses program execution when a debugger is
-    /// attached.
-    ///
-    /// Use ``IssueReporter/breakpoint`` to create one of these values.
-    public struct _BreakpointReporter: IssueReporter {
+    @frozen public struct _BreakpointReporter: IssueReporter {
+    }
+
+    extension _BreakpointReporter {
         public func reportIssue(
             _ message: @autoclosure () -> String?,
             severity: IssueSeverity,

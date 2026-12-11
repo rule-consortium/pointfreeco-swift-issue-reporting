@@ -58,15 +58,6 @@ extension String {
             guard let xcTestCase = NSClassFromString("XCTestCase")
             else { return false }
 
-            // Regular expression to detect and demangle an XCTest case frame:
-            //
-            //  1. `(?<=\$s)`: Starts with "$s" (stable mangling)
-            //  2. `\d{1,3}`: Some numbers (the class name length or the module name length)
-            //  3. `.*`: The class name, or module name + class name length + class name
-            //  4. `C`: The class type identifier
-            //  5. `(?=\d{1,3}test.*yy(Ya)?K?F)`: The function name length, a function that starts with
-            //     `test`, has no arguments (`y`), returns Void (`y`), and is a function (`F`),
-            //     potentially async (`Ya`), throwing (`K`), or both.
             return range(
                 of: #"(?<=\$s)\d{1,3}.*C(?=\d{1,3}test.*yy(Ya)?K?F)"#,
                 options: .regularExpression

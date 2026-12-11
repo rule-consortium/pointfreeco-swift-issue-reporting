@@ -12,7 +12,6 @@ import Foundation
     import WinSDK
 #endif
 
-// NB: We can drop this when we bump to swift-tools-version 6.2
 #if hasFeature(NonisolatedNonsendingByDefault)
     public typealias _AsyncThrowingBody = @concurrent () async throws -> Void
 #else
@@ -53,6 +52,7 @@ func _recordIssue(
                     case .warning:
                         issueSeverity = Issue.Severity.warning
                 #endif
+
                 case .error:
                     issueSeverity = Issue.Severity.error
                 }
@@ -92,10 +92,10 @@ func _recordIssue(
     }
 
     if let recordIssue = function as? @Sendable (String?, Int, String, String, Int, Int) -> Void {
-        recordIssue(message, severity.rawValue, fileID, filePath, line, column)
+        recordIssue(message, severity.level, fileID, filePath, line, column)
         return
     }
-    let recordIssue = function as! @Sendable (String?, String, String, Int, Int) -> Void
+    guard let recordIssue = function as? @Sendable (String?, String, String, Int, Int) -> Void else { return }
     recordIssue(message, fileID, filePath, line, column)
 }
 
@@ -108,7 +108,9 @@ func _recordError(
     line: Int = #line,
     column: Int = #column
 ) {
-    guard let function = function(for: "$s25IssueReportingTestSupport12_recordErrorypyF")
+    guard
+        let recordError = function(for: "$s25IssueReportingTestSupport12_recordErrorypyF")
+            as? @Sendable (any Swift.Error, String?, String, String, Int, Int) -> Void
     else {
         #if DEBUG && canImport(Darwin)
             var comment: Any?
@@ -164,7 +166,6 @@ func _recordError(
         return
     }
 
-    let recordError = function as! @Sendable (any Swift.Error, String?, String, String, Int, Int) -> Void
     recordError(error, message, fileID, filePath, line, column)
 }
 
@@ -178,7 +179,9 @@ func _withKnownIssue(
     column: Int = #column,
     _ body: () throws -> Void
 ) {
-    guard let function = function(for: "$s25IssueReportingTestSupport010_withKnownA0ypyF")
+    guard
+        let withKnownIssue = function(for: "$s25IssueReportingTestSupport010_withKnownA0ypyF")
+            as? @Sendable (String?, Bool, String, String, Int, Int, () throws -> Void) -> Void
     else {
         #if DEBUG && canImport(Darwin)
             var comment: Any?
@@ -223,17 +226,6 @@ func _withKnownIssue(
         return
     }
 
-    let withKnownIssue =
-        function
-        as! @Sendable (
-            String?,
-            Bool,
-            String,
-            String,
-            Int,
-            Int,
-            () throws -> Void
-        ) -> Void
     withKnownIssue(message, isIntermittent, fileID, filePath, line, column, body)
 }
 
@@ -250,7 +242,17 @@ func _withKnownIssue(
         _ body: _AsyncThrowingBody
     ) async {
         guard
-            let function = function(for: "$s25IssueReportingTestSupport010_withKnownA13AsyncIsolatedypyF")
+            let withKnownIssue = function(for: "$s25IssueReportingTestSupport010_withKnownA13AsyncIsolatedypyF")
+                as? @Sendable (
+                    String?,
+                    Bool,
+                    isolated (any Actor)?,
+                    String,
+                    String,
+                    Int,
+                    Int,
+                    () async throws -> Void
+                ) async -> Void
         else {
             #if DEBUG && canImport(Darwin)
                 var comment: Any?
@@ -294,18 +296,6 @@ func _withKnownIssue(
             return
         }
 
-        let withKnownIssue =
-            function
-            as! @Sendable (
-                String?,
-                Bool,
-                isolated (any Actor)?,
-                String,
-                String,
-                Int,
-                Int,
-                () async throws -> Void
-            ) async -> Void
         await withKnownIssue(message, isIntermittent, isolation, fileID, filePath, line, column, body)
     }
 #else
@@ -319,7 +309,9 @@ func _withKnownIssue(
         column: Int,
         _ body: () async throws -> Void
     ) async {
-        guard let function = function(for: "$s25IssueReportingTestSupport010_withKnownA5AsyncypyF")
+        guard
+            let withKnownIssue = function(for: "$s25IssueReportingTestSupport010_withKnownA5AsyncypyF")
+                as? @Sendable (String?, Bool, String, String, Int, Int, () async throws -> Void) async -> Void
         else {
             #if DEBUG && canImport(Darwin)
                 var comment: Any?
@@ -362,17 +354,6 @@ func _withKnownIssue(
             return
         }
 
-        let withKnownIssue =
-            function
-            as! @Sendable (
-                String?,
-                Bool,
-                String,
-                String,
-                Int,
-                Int,
-                () async throws -> Void
-            ) async -> Void
         await withKnownIssue(message, isIntermittent, fileID, filePath, line, column, body)
     }
 
@@ -515,7 +496,7 @@ func _currentTest() -> _Test? {
         var line: Int
         var column: Int
         var moduleName: String {
-            let firstSlash = fileID.firstIndex(of: "/")!
+            guard let firstSlash = fileID.firstIndex(of: "/") else { return fileID }
             return String(fileID[..<firstSlash])
         }
     }
@@ -536,9 +517,9 @@ func _currentTest() -> _Test? {
         fileprivate enum TestCasesState: @unchecked Sendable {
             #if compiler(>=6.3)
                 case unevaluated(
-                    _ function: @Sendable () async throws -> any Sequence<Test.Case> & Sendable
+                    _ function: @Sendable () async throws -> any Swift.Sequence<Test.Case> & Sendable
                 )
-                case evaluated(_ testCases: any Sequence<Test.Case> & Sendable)
+                case evaluated(_ testCases: any Swift.Sequence<Test.Case> & Sendable)
             #else
                 case unevaluated(_ function: @Sendable () async throws -> AnySequence<Test.Case>)
                 case evaluated(_ testCases: AnySequence<Test.Case>)
@@ -616,7 +597,7 @@ func _currentTest() -> _Test? {
                 self.nameComponents = nameComponents
                 self.sourceLocation = sourceLocation
             }
-            init(_ fullyQualifiedNameComponents: some Collection<String>) {
+            init(_ fullyQualifiedNameComponents: some Swift.Collection<String>) {
                 moduleName = fullyQualifiedNameComponents.first ?? ""
                 if fullyQualifiedNameComponents.count > 0 {
                     nameComponents = Array(fullyQualifiedNameComponents.dropFirst())
@@ -655,7 +636,7 @@ func _currentTest() -> _Test? {
                     .split(separator: ".")
                     .map(String.init)
                 if let firstComponent = result.first, firstComponent.starts(with: "(extension in ") {
-                    result[0] = String(firstComponent.split(separator: ":", maxSplits: 1).last!)
+                    result[0] = String(firstComponent.split(separator: ":", maxSplits: 1).last ?? firstComponent[...])
                 }
                 result = result.filter { !$0.starts(with: "(unknown context at") }
                 Self._fullyQualifiedNameComponentsCache.withLock { [result] in
@@ -714,7 +695,7 @@ func unsafeBitCast<F>(symbol: String, in library: String, to function: F.Type) -
 }
 
 extension IssueSeverity {
-    fileprivate var rawValue: Int {
+    fileprivate var level: Int {
         switch self {
         case .warning: return 0
         case .error: return 1

@@ -1,5 +1,3 @@
-// NB: Deprecated after 2.0.0
-
 @_transparent
 @available(
     *,

@@ -2,7 +2,6 @@ import Foundation
 
 @usableFromInline
 final class FailureObserver: @unchecked Sendable {
-    @TaskLocal public static var current: FailureObserver?
 
     private let lock = NSRecursiveLock()
     private var count = 0
@@ -11,6 +10,10 @@ final class FailureObserver: @unchecked Sendable {
     init(count: Int = 0) {
         self.count = count
     }
+}
+
+extension FailureObserver {
+    @TaskLocal public static var current: FailureObserver?
 
     @usableFromInline
     func withLock<R>(_ body: (inout Int) -> R) -> R {

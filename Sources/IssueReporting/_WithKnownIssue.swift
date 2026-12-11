@@ -1,4 +1,3 @@
-// NB: A dynamic version of 'Testing.withKnownIssue'
 @_transparent
 public func _withKnownIssue(
     _ message: String? = nil,
@@ -53,6 +52,7 @@ public func _withKnownIssue(
             column: Int(column),
             body
         )
+
     case .xcTest:
         _XCTExpectFailure(
             message.withAppHostWarningIfNeeded(),
@@ -66,12 +66,12 @@ public func _withKnownIssue(
                 reportIssue(error, fileID: fileID, filePath: filePath, line: line, column: column)
             }
         }
+
     @unknown default: break
     }
 }
 
 #if compiler(>=6.0.2)
-    // NB: A dynamic version of 'Testing.withKnownIssue'
     @_transparent
     public func _withKnownIssue(
         _ message: String? = nil,
@@ -128,6 +128,7 @@ public func _withKnownIssue(
                 column: Int(column),
                 body
             )
+
         case .xcTest:
             reportIssue(
                 """
@@ -141,6 +142,7 @@ public func _withKnownIssue(
                 column: column
             )
             try? await body()
+
         @unknown default: break
         }
     }
@@ -199,6 +201,7 @@ public func _withKnownIssue(
                 column: Int(column),
                 body
             )
+
         case .xcTest:
             reportIssue(
                 """
@@ -212,6 +215,7 @@ public func _withKnownIssue(
                 column: column
             )
             try? await body()
+
         @unknown default: break
         }
     }

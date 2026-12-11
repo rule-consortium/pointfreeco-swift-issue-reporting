@@ -5,26 +5,15 @@ public import Foundation
 #endif
 
 extension IssueReporter where Self == _DefaultReporter {
-    /// An issue reporter that emits "purple" runtime warnings to Xcode and logs fault-level messages
-    /// to the console.
-    ///
-    /// This is the default issue reporter. On non-Apple platforms it logs messages to `stderr`.
-    /// During test runs it emits test failures, instead.
-    ///
-    /// If this issue reporter receives an expected issue, it will log an info-level message to the
-    /// console, instead.
     #if canImport(Darwin)
         @_transparent
     #endif
     public static var `default`: Self { Self() }
 }
 
-/// A type representing an issue reporter that emits "purple" runtime warnings and test failures.
-///
-/// Use ``IssueReporter/runtimeWarning`` to create one of these values.
 // SAFETY: `dso` is the address of a loaded image, which stays loaded for the life of the process.
 @safe
-public struct _DefaultReporter: IssueReporter {
+@frozen public struct _DefaultReporter: IssueReporter {
     #if canImport(os)
         @usableFromInline let _dso: UncheckedSendable<UnsafeRawPointer>
 
@@ -38,11 +27,6 @@ public struct _DefaultReporter: IssueReporter {
 
         @usableFromInline
         init() {
-            // NB: Xcode runtime warnings offer a much better experience than traditional assertions and
-            //     breakpoints, but Apple provides no means of creating custom runtime warnings ourselves.
-            //     To work around this, we hook into SwiftUI's runtime issue delivery mechanism, instead.
-            //
-            // Feedback filed: https://gist.github.com/stephencelis/a8d06383ed6ccde3e5ef5d1b3ad52bbc
             let count = _dyld_image_count()
             for i in 0..<count {
                 if let name = unsafe _dyld_get_image_name(i) {
@@ -58,6 +42,9 @@ public struct _DefaultReporter: IssueReporter {
             unsafe self.init(dso: #dsohandle)
         }
     #endif
+}
+
+extension _DefaultReporter {
 
     @_transparent
     public func reportIssue(
@@ -81,6 +68,7 @@ public struct _DefaultReporter: IssueReporter {
                         line: Int(line),
                         column: Int(column)
                     )
+
                 case .xcTest:
                     _XCTFail(
                         message.withAppHostWarningIfNeeded() ?? "",
@@ -130,6 +118,7 @@ public struct _DefaultReporter: IssueReporter {
                         line: Int(line),
                         column: Int(column)
                     )
+
                 case .xcTest:
                     _XCTFail(
                         "Caught error: \(error)\(message.map { ": \($0)" } ?? "")".withAppHostWarningIfNeeded(),

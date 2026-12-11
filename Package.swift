@@ -36,14 +36,14 @@ let package = Package(
         .testTarget(
             name: "IssueReportingTests",
             dependencies: [
-                "IssueReporting",
-                "IssueReportingTestSupport",
+                .target(name: "IssueReporting"),
+                .target(name: "IssueReportingTestSupport"),
             ]
         ),
         .testTarget(
             name: "IssueReportingTestsNoSupport",
             dependencies: [
-                "IssueReporting"
+                .target(name: "IssueReporting")
             ]
         ),
     ],

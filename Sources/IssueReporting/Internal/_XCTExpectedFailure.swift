@@ -21,7 +21,9 @@ func _XCTFail(
     #if !_runtime(_ObjC)
         guard !_XCTExpectedFailure.isInFailingBlock else { return }
     #endif
-    guard let function = function(for: "$s25IssueReportingTestSupport8_XCTFailypyF")
+    guard
+        let XCTFail = function(for: "$s25IssueReportingTestSupport8_XCTFailypyF")
+            as? @Sendable (String, StaticString, UInt) -> Void
     else {
         #if DEBUG
             if let XCTFail = unsafeBitCast(
@@ -43,7 +45,6 @@ func _XCTFail(
         )
         return
     }
-    let XCTFail = function as! @Sendable (String, StaticString, UInt) -> Void
     XCTFail(message, file, line)
 }
 
@@ -58,7 +59,9 @@ func _XCTExpectFailure<R>(
     failingBlock: () throws -> R
 ) rethrows -> R {
     #if _runtime(_ObjC)
-        guard let function = function(for: "$s25IssueReportingTestSupport17_XCTExpectFailureypyF")
+        guard
+            let XCTExpectFailure = function(for: "$s25IssueReportingTestSupport17_XCTExpectFailureypyF")
+                as? @Sendable (String?, Bool?, Bool?, () throws -> Void) throws -> Void
         else {
             #if DEBUG
                 guard enabled != false
@@ -85,7 +88,8 @@ func _XCTExpectFailure<R>(
                     XCTExpectFailureInBlock(failureReason, options) {
                         result = Result { try failingBlock() }
                     }
-                    return try result!._rethrowGet()
+                    guard let result else { return try failingBlock() }
+                    return try result._rethrowGet()
                 }
             #else
                 printError(
@@ -98,10 +102,7 @@ func _XCTExpectFailure<R>(
             #endif
             return try failingBlock()
         }
-        let XCTExpectFailure =
-            function
-            as! @Sendable (String?, Bool?, Bool?, () throws -> Void) throws -> Void
-        var result: Result<R, any Swift.Error>!
+        var result: Result<R, any Swift.Error>?
         do {
             try XCTExpectFailure(failureReason, enabled, strict) {
                 result = Result { try failingBlock() }
@@ -109,6 +110,7 @@ func _XCTExpectFailure<R>(
         } catch {
             fatalError()
         }
+        guard let result else { return try failingBlock() }
         return try result._rethrowGet()
     #else
         _XCTFail(
@@ -128,6 +130,9 @@ func _XCTExpectFailure<R>(
 #if !_runtime(_ObjC)
     @usableFromInline
     enum _XCTExpectedFailure {
+    }
+
+    extension _XCTExpectedFailure {
         @TaskLocal public static var isInFailingBlock = false
     }
 #endif
